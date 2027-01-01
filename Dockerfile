@@ -43,4 +43,7 @@ ENV PATH="/usr/bin:$PATH"
 
 ARG RAILPACK_VERSION
 ENV RAILPACK_VERSION=${RAILPACK_VERSION}
-RUN curl -fsSL https://railpack.com/install.sh | bash
+# install.sh asks the GitHub API for the latest release. Anonymous requests from shared CI
+# runners get rate limited (403), so CI passes a token as an optional build secret.
+RUN --mount=type=secret,id=github_token \
+    curl -fsSL https://railpack.com/install.sh | GITHUB_TOKEN="$(cat /run/secrets/github_token 2>/dev/null)" bash
